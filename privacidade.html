@@ -181,38 +181,48 @@
   </li>
   <!-- /#n80 -->
   <!-- #467: «Me ajuda, Duncan» no passo do objetivo (05/08 parte 2). Conferido no head
-       18ef3a0 do #467 (base main 198a21e) em 19/11/2026. Mesma rota POST /v1/meta e
-       mesmo pedirMeta() (clienteIA.ts:328-373; header X-Duncan-Instalacao :353,
+       9767e75 do #467 mesclado com a main e9389d2, em 05/12/2026. Mesma rota POST /v1/meta
+       e mesmo pedirMeta() (clienteIA.ts:328-373; header X-Duncan-Instalacao :353,
        X-Firebase-AppCheck :355, só quando há token). Corpo montado em
-       marcosDoObjetivo.ts:381-396 (corpoDaAjudaNoOnboarding): idPedido, modo "versao"
-       (fixo), hoje (diaDeSaoPaulo), titulo (cortado em 80), medida {tipo:"marcos"}
-       (fixa, não é a medida da pessoa) e prazo só se houver data no calendário
-       (prazoEm; os chips 3/6/12 meses apagam prazoEm, app/onboarding.tsx:349).
+       marcosDoObjetivo.ts:565-580 (corpoDaAjudaNoOnboarding): idPedido, modo "versao"
+       (fixo), hoje (diaDeSaoPaulo), titulo (cortado em 80, cortarFrase :44), medida
+       {tipo:"marcos"} (:576, fixa, não é a medida da pessoa) e prazo só se houver data no
+       calendário (prazoEm; os chips 3/6/12 meses apagam prazoEm, app/onboarding.tsx:349).
        Não vão descricao, porque, marcos nem recusadas; os marcos já escritos só filtram
        a resposta no aparelho. No servidor (sem mudança no #467): allowlist meta.ts:35;
        idPedido não vai ao Gemini (meta.ts:12, :178); modo vai como "modo: criar"
        (meta.ts:155); contador com prefixo meta (servidor.ts:143, limites.ts:65), 1 dos
        LIMITE_META_POR_DIA (4, config.ts:53), só conta se a resposta fica (servidor.ts:
-       270, :294, :302, :308); crise e falha devolvem a reserva; log só da lista
-       PERMITIDOS (log.ts:7). Uma vez por instalação: marca "duncan-ia:ajuda-do-objetivo"
+       266 crise, :270 consumir, :294, :302 e :309); crise e falha devolvem a reserva; log só
+       da lista PERMITIDOS (log.ts:7). Uma vez por instalação: marca "duncan-ia:ajuda-do-objetivo"
        no driver local, fora do prefixo dos documentos (marcaDaAjudaNoOnboarding.ts:15),
-       gravada só com resposta aproveitável (PassoDoObjetivo.tsx:271-272); não vai no
-       backup do Drive e "Apagar todos os dados" não a apaga. Sem checagem de plano:
+       lida em PassoDoObjetivo.tsx:259 e gravada só com resposta aproveitável E ainda válida
+       (depoisDaLeitura, marcosDoObjetivo.ts:193; PassoDoObjetivo.tsx:305-313): se a pessoa
+       muda o texto do objetivo ou sai da tela enquanto o Duncan lê, a resposta é
+       descartada (respostaAindaVale :177), a marca não grava e ela pode pedir de novo; o
+       servidor pode já ter contado esse pedido no limite do dia. A marca não vai no backup
+       do Drive, nenhuma store da lista do backup a carrega, e "Apagar todos os dados" não a
+       apaga (apagarTudo.ts não a toca; só troca o id da instalação). Sem checagem de plano:
        vale no plano grátis (o nº 80 tem temPlanoPremium(), AjudaDaMeta.tsx:853; esta
-       porta não). A mesma tela aparece no onboarding (app/onboarding.tsx:854) e ao
-       trocar de mapa (app/mapa.tsx:124, PerguntaDaTroca.tsx:112), com a mesma marca.
-       Aviso da Cronista na nota de carregando, depois do toque (PassoDoObjetivo.tsx:708;
-       textosDoObjetivo.ts:42-44): «O objetivo e o prazo vão ao Google pelo servidor do
-       Duncan.» / sem prazo: «O objetivo vai ao Google pelo servidor do Duncan.» Nada
-       entra sem aceite (NotaDaVersao onAceitar, PassoDoObjetivo.tsx:411; marcos
-       sugeridos com aceitarSugestao/aceitarPendentes). Crise detectada no aparelho: a
-       chamada não sai (PassoDoObjetivo.tsx:254). Se o código mudar, este item muda. -->
+       porta não). A mesma tela aparece no onboarding (app/onboarding.tsx:861) e ao
+       trocar de mapa (app/mapa.tsx:120, PerguntaDaTroca.tsx:111), com a mesma marca.
+       Aviso da Cronista na nota de carregando, depois do toque, enquanto «Lendo o seu
+       objetivo» (NotaLendo, PassoDoObjetivo.tsx:758-782, linha :779; linhaDePrivacidade
+       marcosDoObjetivo.ts:116; textosDoObjetivo.ts:42-44): «O objetivo e o prazo vão ao
+       Google pelo servidor do Duncan.» / sem prazo: «O objetivo vai ao Google pelo servidor
+       do Duncan.» Nada entra sem aceite (NotaDaVersao onAceitar, PassoDoObjetivo.tsx:450;
+       marcos sugeridos com aceitarSugestao :588 e aceitarPendentes :569). Crise detectada
+       no aparelho: a chamada não sai (PassoDoObjetivo.tsx:274). Sem IA (IA_DISPONIVEL
+       falso) ou com falha: ideias e marcos de modelo (:268). Se o código mudar, este item
+       muda. -->
   <li>
     <strong>Ajuda com o objetivo do mapa, se você pedir.</strong> Quando você escreve o seu
     objetivo, no começo ou ao trocar de mapa, pode tocar em «Me ajuda, Duncan». É a mesma
     ajuda da meta, para sugerir uma frase mais clara e alguns marcos, e vale para todo
-    mundo, também no plano grátis. Ela só vai à IA uma vez por instalação: depois que o
-    Duncan responde, o botão passa a mostrar só ideias prontas. Se você tocar, vão para o
+    mundo, também no plano grátis. Ela vai à IA uma vez por instalação: depois que o
+    Duncan responde e a resposta aparece para você, o botão passa a mostrar só ideias prontas.
+    Se você mudar o texto do objetivo ou sair da tela enquanto o Duncan lê, essa resposta é
+    descartada e você pode pedir de novo. Se você tocar, vão para o
     Google, pelo servidor do Duncan: o texto do objetivo, o prazo (se você escolheu uma data
     no calendário) e a data do aparelho. Vão também duas informações técnicas: que é um
     pedido de versão nova e que o objetivo vai ser medido por marcos. Não vão o seu nome, as
@@ -491,8 +501,9 @@
 
 <h2>Permissões</h2>
 <ul>
-  <li><strong>Internet:</strong> para a conversa, a carta da semana, o backup no Drive, a
-    denúncia e a verificação de atualização.</li>
+  <li><strong>Internet:</strong> para a conversa, a carta da semana, a ajuda numa meta e a
+    ajuda com o objetivo do mapa, o backup no Drive, a denúncia e a verificação de
+    atualização.</li>
   <li><strong>Notificações:</strong> para os lembretes.</li>
   <li><strong>Microfone:</strong> só quando você toca nele para falar com o Duncan.</li>
   <li><strong>Agenda:</strong> só se você ligar as tarefas na agenda, para ler e gravar na
